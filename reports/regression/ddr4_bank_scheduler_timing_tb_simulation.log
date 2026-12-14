@@ -1,0 +1,32 @@
+======================================
+DDR4 V03 BANK SCHEDULER TIMING TEST
+tRCD=2 tRAS=4 tRP=2
+======================================
+COMMAND: 1 CYCLE: 3
+COMMAND: 2 CYCLE: 6
+PASS: ACT issued for closed bank
+PASS: READ issued after activation
+Measured tRCD gap = 3 cycles
+PASS: ACT-to-READ meets minimum tRCD
+COMMAND: 4 CYCLE: 10
+PASS: PRE issued for row conflict
+Measured tRAS gap = 7 cycles
+PASS: ACT-to-PRE meets minimum tRAS
+COMMAND: 1 CYCLE: 13
+COMMAND: 3 CYCLE: 16
+PASS: ACT issued after precharge
+Measured tRP gap = 3 cycles
+PASS: PRE-to-ACT meets minimum tRP
+PASS: WRITE follows new activation
+PASS: Bank tracks newly activated row
+PASS: No bank protocol error
+PASS: No scheduler error
+--------------------------------------
+TOTAL CHECKS: 11
+tRCD GAP: 3 cycles
+tRAS GAP: 7 cycles
+tRP GAP: 3 cycles
+--------------------------------------
+DDR4 V03 TIMING TEST: PASS
+--------------------------------------
+tb/ddr4_bank_scheduler_timing_tb.sv:244: $finish called at 190000 (1ps)

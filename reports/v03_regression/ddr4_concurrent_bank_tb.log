@@ -1,0 +1,19 @@
+----------------------------------------
+DDR4 V03 CONCURRENT BANK TEST
+----------------------------------------
+Submitting requests to banks 0, 1, 2 and 3
+All four requests accepted.
+Backpressure active: checking full command stability
+PASS: Full command payload stable during backpressure
+ACT arbitration order[0] = bank 0
+ACT arbitration order[1] = bank 1
+ACT arbitration order[2] = bank 2
+ACT arbitration order[3] = bank 3
+----------------------------------------
+PASS: V03 CONCURRENT BANK TEST
+Bank 0: ACT=1 READ=1 WRITE=0
+Bank 1: ACT=1 READ=1 WRITE=0
+Bank 2: ACT=1 READ=0 WRITE=1
+Bank 3: ACT=1 READ=0 WRITE=1
+----------------------------------------
+tb/ddr4_concurrent_bank_tb.sv:238: $finish called at 241000 (1ps)

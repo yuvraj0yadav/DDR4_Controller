@@ -1,0 +1,26 @@
+# Simulation executables and waveform files
+*.out
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+
+# Compiled simulation and synthesis artifacts
+*.o
+*.a
+*.so
+*.dylib
+*.vvp
+*.bin
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# macOS
+.DS_Store
+
+# Tool-generated temporary directories
+build/
+obj_dir/

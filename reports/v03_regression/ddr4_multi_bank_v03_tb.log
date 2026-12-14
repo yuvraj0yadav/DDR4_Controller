@@ -1,0 +1,22 @@
+----------------------------------------
+DDR4 V03 MULTI-BANK TEST
+----------------------------------------
+Submitting request to bank 0...
+DEBUG: bank=0 req_ready=1 time=51000
+DEBUG: request handshake bank=0 time=55000
+Submitting request to bank 1...
+DEBUG: bank=1 req_ready=1 time=71000
+DEBUG: request handshake bank=1 time=75000
+Backpressure test: holding bank 0 command 1
+PASS: Command stable during backpressure
+ACT  bank=0 row=4097
+ACT  bank=1 row=8194
+READ bank=0 column=18
+READ bank=1 column=52
+----------------------------------------
+PASS: V03 MULTI-BANK TEST
+Bank 0: ACT=1 READ=1
+Bank 1: ACT=1 READ=1
+Bank open status = 00000011
+----------------------------------------
+tb/ddr4_multi_bank_v03_tb.sv:249: $finish called at 160000 (1ps)

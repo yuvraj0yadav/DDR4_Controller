@@ -1,0 +1,21 @@
+----------------------------------------
+DDR4 V03 BANK ROW-CONFLICT TEST
+----------------------------------------
+Request 1: bank 0, row 0x1001
+DEBUG: bank=0 req_ready=1 time=51000
+DEBUG: request handshake bank=0 time=55000
+ACT  bank=0 row=4097
+READ bank=0 column=18
+Request 2: bank 0, row 0x1002 (row conflict)
+DEBUG: bank=0 req_ready=1 time=111000
+DEBUG: request handshake bank=0 time=115000
+PRE bank=0
+ACT  bank=0 row=4098
+READ bank=0 column=37
+----------------------------------------
+PASS: BANK ROW-CONFLICT TEST
+Bank 0: ACT=2 PRE=1 READ=2
+Expected flow: ACT -> READ -> PRE -> ACT -> READ
+Bank open status = 00000001
+----------------------------------------
+tb/ddr4_bank_conflict_tb.sv:235: $finish called at 200000 (1ps)

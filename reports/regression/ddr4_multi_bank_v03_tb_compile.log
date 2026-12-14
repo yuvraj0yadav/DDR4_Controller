@@ -1,0 +1,7 @@
+warning: Some design elements have no explicit time unit and/or
+       : time precision. This may cause confusing timing results.
+       : Affected design elements are:
+       :   -- module ddr4_bank_scheduler declared here: rtl/ddr4_bank_scheduler.sv:8
+       :   -- module ddr4_bank_state declared here: rtl/ddr4_bank_state.sv:8
+       :   -- module ddr4_multi_bank_controller_v03 declared here: rtl/ddr4_multi_bank_controller_v03.sv:9
+       :   -- package ddr4_pkg declared here: rtl/ddr4_pkg.sv:8

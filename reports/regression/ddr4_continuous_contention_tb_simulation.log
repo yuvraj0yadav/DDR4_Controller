@@ -1,0 +1,76 @@
+----------------------------------------
+DDR4 V03 EIGHT-BANK ROUND-ROBIN TEST
+----------------------------------------
+Submitting bank 0
+Submitting bank 1
+Submitting bank 2
+Submitting bank 3
+Submitting bank 4
+Submitting bank 5
+Submitting bank 6
+Submitting bank 7
+All eight requests accepted.
+ACT accepted: bank=0
+ACT accepted: bank=1
+ACT accepted: bank=2
+ACT accepted: bank=3
+ACT accepted: bank=4
+ACT accepted: bank=5
+ACT accepted: bank=6
+ACT accepted: bank=7
+ACT order[0] = bank 0
+ACT order[1] = bank 1
+ACT order[2] = bank 2
+ACT order[3] = bank 3
+ACT order[4] = bank 4
+ACT order[5] = bank 5
+ACT order[6] = bank 6
+ACT order[7] = bank 7
+READ accepted: bank=0
+READ accepted: bank=1
+READ accepted: bank=2
+READ accepted: bank=3
+READ accepted: bank=4
+READ accepted: bank=5
+READ accepted: bank=6
+READ accepted: bank=7
+Submitting second round of row-hit requests.
+READ accepted: bank=0
+READ accepted: bank=1
+READ accepted: bank=2
+READ accepted: bank=3
+READ accepted: bank=4
+READ accepted: bank=5
+READ accepted: bank=6
+READ accepted: bank=7
+Second READ order[0] = bank 0
+Second READ order[1] = bank 1
+Second READ order[2] = bank 2
+Second READ order[3] = bank 3
+Second READ order[4] = bank 4
+Second READ order[5] = bank 5
+Second READ order[6] = bank 6
+Second READ order[7] = bank 7
+Submitting third round of row-hit requests.
+READ accepted: bank=0
+READ accepted: bank=1
+READ accepted: bank=2
+READ accepted: bank=3
+READ accepted: bank=4
+READ accepted: bank=5
+READ accepted: bank=6
+READ accepted: bank=7
+Third READ order[0] = bank 0
+Third READ order[1] = bank 1
+Third READ order[2] = bank 2
+Third READ order[3] = bank 3
+Third READ order[4] = bank 4
+Third READ order[5] = bank 5
+Third READ order[6] = bank 6
+Third READ order[7] = bank 7
+----------------------------------------
+PASS: THREE-ROUND EIGHT-BANK CONTENTION TEST
+All banks received one ACT and three READs.
+Each round READ order: 0,1,2,3,4,5,6,7
+----------------------------------------
+tb/ddr4_continuous_contention_tb.sv:266: $finish called at 890000 (1ps)

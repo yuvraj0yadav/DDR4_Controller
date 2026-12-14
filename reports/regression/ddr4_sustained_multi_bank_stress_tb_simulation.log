@@ -1,0 +1,50 @@
+----------------------------------------
+DDR4 V03 SUSTAINED MULTI-BANK STRESS TEST
+----------------------------------------
+
+PHASE 1: Back-to-back bank requests
+Request accepted: bank=0
+Request accepted: bank=1
+Request accepted: bank=2
+Request accepted: bank=3
+Request accepted: bank=4
+Request accepted: bank=5
+Request accepted: bank=6
+Request accepted: bank=7
+
+PHASE 2: Command backpressure
+PASS: Command remained stable for four stalled cycles
+PASS: Arbitration selection remained locked
+
+PHASE 3: Release command interface
+ACT accepted: bank=0
+ACT accepted: bank=1
+ACT accepted: bank=2
+ACT accepted: bank=3
+ACT accepted: bank=4
+ACT accepted: bank=5
+ACT accepted: bank=6
+ACT accepted: bank=7
+READ accepted: bank=0
+READ accepted: bank=1
+READ accepted: bank=2
+READ accepted: bank=3
+READ accepted: bank=4
+READ accepted: bank=5
+READ accepted: bank=6
+READ accepted: bank=7
+
+PHASE 4: Command accounting
+PASS: Exactly 8 ACT commands
+PASS: Exactly 8 READ commands
+PASS: All eight banks are open
+PASS: No controller error
+PASS: Controller returned to idle
+
+----------------------------------------
+DDR4 V03 SUSTAINED MULTI-BANK TEST: PASS
+Total commands: 16
+ACT commands:   8
+READ commands:  8
+----------------------------------------
+tb/ddr4_sustained_multi_bank_stress_tb.sv:216: $finish called at 340000 (1ps)
