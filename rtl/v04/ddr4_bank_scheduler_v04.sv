@@ -41,11 +41,9 @@ module ddr4_bank_scheduler_v04 #(
 );
 
     import ddr4_pkg::*;
-    localparam logic [TIMER_WIDTH-1:0] TRCD_VALUE = TRCD_CYCLES;
-    localparam logic [TIMER_WIDTH-1:0] TRP_VALUE  = TRP_CYCLES;
-    localparam logic [TIMER_WIDTH-1:0] TRAS_VALUE = TRAS_CYCLES;
-
-
+    localparam logic [TIMER_WIDTH-1:0] TRCD_VALUE = TIMER_WIDTH'(TRCD_CYCLES);
+    localparam logic [TIMER_WIDTH-1:0] TRP_VALUE  = TIMER_WIDTH'(TRP_CYCLES);
+    localparam logic [TIMER_WIDTH-1:0] TRAS_VALUE = TIMER_WIDTH'(TRAS_CYCLES);
     typedef enum logic [2:0] {
         IDLE,
         ACTIVATE,
@@ -219,9 +217,9 @@ module ddr4_bank_scheduler_v04 #(
             if (TRCD_CYCLES < 1 || TRP_CYCLES < 1 || TRAS_CYCLES < 1)
                 $fatal(1, "TRCD, TRP and TRAS must be positive");
 
-            if ((TRCD_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TRP_CYCLES  > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TRAS_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)))
+            if ((64'(TRCD_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TRP_CYCLES)  > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TRAS_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)))
                 $fatal(1, "TRCD, TRP or TRAS exceeds TIMER_WIDTH capacity");
         end
     end

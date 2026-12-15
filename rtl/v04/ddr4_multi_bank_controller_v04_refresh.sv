@@ -73,7 +73,7 @@ module ddr4_multi_bank_controller_v04_refresh #(
     logic lock_valid;
     logic found;
     integer k;
-    integer candidate;
+    logic [BANK_ADDR_WIDTH-1:0] candidate;
 
     logic candidate_valid;
     ddr4_cmd_t candidate_type;
@@ -83,6 +83,7 @@ module ddr4_multi_bank_controller_v04_refresh #(
     logic timing_allow;
     logic timing_error;
     logic core_cmd_ready;
+    logic timing_cmd_accept;
     logic core_error;
 
     logic precharge_all_req;
@@ -93,10 +94,10 @@ module ddr4_multi_bank_controller_v04_refresh #(
     always_comb begin
         for (integer j = 0; j < BANK_COUNT; j = j + 1)
             bank_req_valid[j] = req_valid && !refresh_busy &&
-                                (req_bank == j);
+                                (int'(req_bank) == j);
 
         req_ready = 1'b0;
-        if (!refresh_busy && req_bank < BANK_COUNT)
+        if (!refresh_busy && (int'(req_bank) < BANK_COUNT))
             req_ready = bank_req_ready[req_bank];
     end
 
@@ -150,6 +151,7 @@ module ddr4_multi_bank_controller_v04_refresh #(
     // Round-robin selection among per-bank commands. The selection remains
     // locked while timing or PHY backpressure prevents command acceptance.
     always_comb begin
+        candidate = 0;
         candidate_valid = 1'b0;
         candidate_type = DDR4_CMD_NOP;
         candidate_bank = '0;
@@ -166,7 +168,7 @@ module ddr4_multi_bank_controller_v04_refresh #(
             end
         end else begin
             for (k = 0; k < BANK_COUNT; k = k + 1) begin
-                candidate = (rr_pointer + k) % BANK_COUNT;
+                candidate = BANK_ADDR_WIDTH'((int'(rr_pointer) + k) % BANK_COUNT);
                 if (!found && bank_cmd_valid[candidate]) begin
                     found = 1'b1;
                     selected_bank = candidate;
@@ -209,7 +211,7 @@ module ddr4_multi_bank_controller_v04_refresh #(
         .cmd_bank(candidate_bank),
         .timing_allow(timing_allow),
         .timing_error(timing_error),
-        .cmd_accept()
+        .cmd_accept(timing_cmd_accept)
     );
 
     assign core_cmd_ready = cmd_ready && timing_allow && !refresh_ref_valid;
@@ -251,9 +253,9 @@ module ddr4_multi_bank_controller_v04_refresh #(
             rr_pointer <= '0;
             locked_bank <= '0;
             lock_valid <= 1'b0;
-        end else if (candidate_valid && core_cmd_ready) begin
+        end else if (timing_cmd_accept) begin
             lock_valid <= 1'b0;
-            if (selected_bank == BANK_COUNT-1)
+            if (int'(selected_bank) == BANK_COUNT-1)
                 rr_pointer <= '0;
             else
                 rr_pointer <= selected_bank + 1'b1;
@@ -262,7 +264,6 @@ module ddr4_multi_bank_controller_v04_refresh #(
             locked_bank <= selected_bank;
         end
     end
-
     always_comb begin
         busy = refresh_busy;
         core_error = timing_error;

@@ -102,7 +102,7 @@ module ddr4_init_sequencer #(
             case (state)
                 INIT_IDLE: begin
                     if (start) begin
-                        timer <= TPOWERUP_CYCLES - 1;
+                        timer <= TIMER_WIDTH'(TPOWERUP_CYCLES - 1);
                         state <= INIT_POWERUP_WAIT;
                     end
                 end
@@ -115,35 +115,35 @@ module ddr4_init_sequencer #(
                 end
 
                 INIT_MRS2: if (cmd_accept) begin
-                    timer <= TMOD_CYCLES - 1;
+                    timer <= TIMER_WIDTH'(TMOD_CYCLES - 1);
                     state <= INIT_MRS2_WAIT;
                 end
                 INIT_MRS2_WAIT: if (timer == 0) state <= INIT_MRS3;
                                 else timer <= timer - 1'b1;
 
                 INIT_MRS3: if (cmd_accept) begin
-                    timer <= TMOD_CYCLES - 1;
+                    timer <= TIMER_WIDTH'(TMOD_CYCLES - 1);
                     state <= INIT_MRS3_WAIT;
                 end
                 INIT_MRS3_WAIT: if (timer == 0) state <= INIT_MRS1;
                                 else timer <= timer - 1'b1;
 
                 INIT_MRS1: if (cmd_accept) begin
-                    timer <= TMOD_CYCLES - 1;
+                    timer <= TIMER_WIDTH'(TMOD_CYCLES - 1);
                     state <= INIT_MRS1_WAIT;
                 end
                 INIT_MRS1_WAIT: if (timer == 0) state <= INIT_MRS0;
                                 else timer <= timer - 1'b1;
 
                 INIT_MRS0: if (cmd_accept) begin
-                    timer <= TMOD_CYCLES - 1;
+                    timer <= TIMER_WIDTH'(TMOD_CYCLES - 1);
                     state <= INIT_MRS0_WAIT;
                 end
                 INIT_MRS0_WAIT: if (timer == 0) state <= INIT_ZQCL;
                                 else timer <= timer - 1'b1;
 
                 INIT_ZQCL: if (cmd_accept) begin
-                    timer <= TZQINIT_CYCLES - 1;
+                    timer <= TIMER_WIDTH'(TZQINIT_CYCLES - 1);
                     state <= INIT_ZQ_WAIT;
                 end
                 INIT_ZQ_WAIT: begin
@@ -173,9 +173,9 @@ module ddr4_init_sequencer #(
                 TZQINIT_CYCLES < 1)
                 $fatal(1, "Initialization delays must be positive");
 
-            if ((TPOWERUP_CYCLES > (64'd1 << TIMER_WIDTH)) ||
-                (TMOD_CYCLES > (64'd1 << TIMER_WIDTH)) ||
-                (TZQINIT_CYCLES > (64'd1 << TIMER_WIDTH)))
+            if ((64'(TPOWERUP_CYCLES) > (64'd1 << TIMER_WIDTH)) ||
+                (64'(TMOD_CYCLES) > (64'd1 << TIMER_WIDTH)) ||
+                (64'(TZQINIT_CYCLES) > (64'd1 << TIMER_WIDTH)))
                 $fatal(1, "Initialization delay does not fit TIMER_WIDTH");
         end
     end

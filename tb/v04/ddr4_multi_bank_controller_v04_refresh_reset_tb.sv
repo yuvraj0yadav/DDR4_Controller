@@ -97,7 +97,7 @@ module ddr4_multi_bank_controller_v04_refresh_reset_tb;
         if (ref_count != 1)
             $fatal(1, "Initial REF command was not accepted");
 
-        if (!refresh_busy || !refresh_due)
+        if (refresh_busy !== 1'b1 || refresh_due !== 1'b0)
             $fatal(1, "Refresh did not enter the tRFC wait state");
 
         $display("PASS: First REF accepted and tRFC wait started");

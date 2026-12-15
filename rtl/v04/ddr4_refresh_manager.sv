@@ -30,16 +30,17 @@ module ddr4_refresh_manager #(
         precharge_all_req = (state == WAIT_BANKS_CLOSED);
         ref_valid         = (state == ISSUE_REFRESH);
         refresh_busy      = (state != WAIT_INTERVAL);
-        refresh_due       = (state != WAIT_INTERVAL);
+        refresh_due = (state == WAIT_BANKS_CLOSED) ||
+                      (state == ISSUE_REFRESH);
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state <= WAIT_INTERVAL;
-            timer <= TREFI_CYCLES - 1;
+            timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
         end else if (!enable) begin
             state <= WAIT_INTERVAL;
-            timer <= TREFI_CYCLES - 1;
+            timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
         end else begin
             case (state)
                 WAIT_INTERVAL: begin
@@ -56,14 +57,14 @@ module ddr4_refresh_manager #(
 
                 ISSUE_REFRESH: begin
                     if (ref_ready) begin
-                        timer <= TRFC_CYCLES - 1;
+                        timer <= TIMER_WIDTH'(TRFC_CYCLES - 1);
                         state <= WAIT_TRFC;
                     end
                 end
 
                 WAIT_TRFC: begin
                     if (timer == 0) begin
-                        timer <= TREFI_CYCLES - 1;
+                        timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
                         state <= WAIT_INTERVAL;
                     end else begin
                         timer <= timer - 1'b1;
@@ -72,7 +73,7 @@ module ddr4_refresh_manager #(
 
                 default: begin
                     state <= WAIT_INTERVAL;
-                    timer <= TREFI_CYCLES - 1;
+                    timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
                 end
             endcase
         end
@@ -86,8 +87,8 @@ module ddr4_refresh_manager #(
             if (TREFI_CYCLES < 1 || TRFC_CYCLES < 1)
                 $fatal(1, "TREFI_CYCLES and TRFC_CYCLES must be positive");
 
-            if ((TREFI_CYCLES > (64'd1 << TIMER_WIDTH)) ||
-                (TRFC_CYCLES > (64'd1 << TIMER_WIDTH)))
+            if ((64'(TREFI_CYCLES) > (64'd1 << TIMER_WIDTH)) ||
+                (64'(TRFC_CYCLES) > (64'd1 << TIMER_WIDTH)))
                 $fatal(1, "Refresh timing does not fit TIMER_WIDTH");
         end
     end

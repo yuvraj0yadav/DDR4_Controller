@@ -85,7 +85,8 @@ module ddr4_global_timing_manager #(
     // Banks  8-11 -> Group 2
     // Banks 12-15 -> Group 3
 
-    assign cmd_group = cmd_bank / BANKS_PER_GROUP;
+    assign cmd_group =
+        BANK_GROUP_WIDTH'(int'(cmd_bank) / BANKS_PER_GROUP);
 
     assign is_act = (cmd_type == DDR4_CMD_ACT);
     assign is_read = (cmd_type == DDR4_CMD_READ);
@@ -106,7 +107,7 @@ module ddr4_global_timing_manager #(
     // faw_pointer identifies the oldest recorded ACT.
     assign faw_blocked =
         (faw_count == 4) &&
-        (faw_age[faw_pointer] < TFAW_CYCLES);
+        (faw_age[faw_pointer] < TIMER_WIDTH'(TFAW_CYCLES));
 
     // Timing eligibility.
     always_comb begin
@@ -115,7 +116,7 @@ module ddr4_global_timing_manager #(
 
         if (cmd_valid) begin
 
-            if (cmd_bank >= BANK_COUNT) begin
+            if (int'(cmd_bank) >= BANK_COUNT) begin
                 timing_error = 1'b1;
             end
             else begin
@@ -237,7 +238,7 @@ module ddr4_global_timing_manager #(
 
             // Saturating ACT ages.
             for (i = 0; i < 4; i = i + 1) begin
-                if (faw_age[i] < TFAW_CYCLES)
+                if (faw_age[i] < TIMER_WIDTH'(TFAW_CYCLES))
                     faw_age[i] <= faw_age[i] + 1'b1;
             end
 
@@ -246,8 +247,8 @@ module ddr4_global_timing_manager #(
 
                 if (is_act) begin
 
-                    rrd_s_timer <= TRRD_S_CYCLES;
-                    rrd_l_timer <= TRRD_L_CYCLES;
+                    rrd_s_timer <= TIMER_WIDTH'(TRRD_S_CYCLES);
+                    rrd_l_timer <= TIMER_WIDTH'(TRRD_L_CYCLES);
 
                     faw_age[faw_pointer] <= '0;
                     faw_pointer <= faw_pointer + 1'b1;
@@ -257,29 +258,29 @@ module ddr4_global_timing_manager #(
 
                     last_act_group <= cmd_group;
                     last_act_valid <= 1'b1;
-                    trc_timer[cmd_bank] <= TRC_CYCLES;
+                    trc_timer[cmd_bank] <= TIMER_WIDTH'(TRC_CYCLES);
 
                 end
 
                 if (is_column) begin
 
-                    ccd_s_timer <= TCCD_S_CYCLES;
-                    ccd_l_timer <= TCCD_L_CYCLES;
+                    ccd_s_timer <= TIMER_WIDTH'(TCCD_S_CYCLES);
+                    ccd_l_timer <= TIMER_WIDTH'(TCCD_L_CYCLES);
 
                     last_col_group <= cmd_group;
                     last_col_valid <= 1'b1;
 
                     if (is_read)
-                        trtp_timer[cmd_bank] <= TRTP_CYCLES;
+                        trtp_timer[cmd_bank] <= TIMER_WIDTH'(TRTP_CYCLES);
 
                 end
 
                 if (is_write) begin
 
-                    wtr_s_timer <= TWTR_S_CYCLES;
-                    wtr_l_timer <= TWTR_L_CYCLES;
+                    wtr_s_timer <= TIMER_WIDTH'(TWTR_S_CYCLES);
+                    wtr_l_timer <= TIMER_WIDTH'(TWTR_L_CYCLES);
 
-                    wr_timer[cmd_bank] <= TWR_CYCLES;
+                    wr_timer[cmd_bank] <= TIMER_WIDTH'(TWR_CYCLES);
 
                     last_write_group <= cmd_group;
                     last_write_valid <= 1'b1;
@@ -310,11 +311,11 @@ module ddr4_global_timing_manager #(
             $fatal(1, "Invalid BANK_GROUP_WIDTH");
 
         if ((BANK_ADDR_WIDTH >= 1 && BANK_ADDR_WIDTH <= 30) &&
-            (BANK_COUNT > (64'd1 << BANK_ADDR_WIDTH)))
+            (64'(BANK_COUNT) > (64'd1 << BANK_ADDR_WIDTH)))
             $fatal(1, "BANK_ADDR_WIDTH cannot represent all banks");
 
         if ((BANK_GROUP_WIDTH >= 1 && BANK_GROUP_WIDTH <= 30) &&
-            (BANK_GROUP_COUNT > (64'd1 << BANK_GROUP_WIDTH)))
+            (64'(BANK_GROUP_COUNT) > (64'd1 << BANK_GROUP_WIDTH)))
             $fatal(1, "BANK_GROUP_WIDTH cannot represent all groups");
 
         if (TIMER_WIDTH < 2 || TIMER_WIDTH > 30) begin
@@ -328,18 +329,19 @@ module ddr4_global_timing_manager #(
                 TWR_CYCLES < 1)
                 $fatal(1, "Timing values must be positive");
 
-            if ((TRC_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TRTP_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TRRD_S_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TRRD_L_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TFAW_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TCCD_S_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TCCD_L_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TWTR_S_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TWTR_L_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)) ||
-                (TWR_CYCLES > ((64'd1 << TIMER_WIDTH) - 1)))
+            if ((64'(TRC_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TRTP_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TRRD_S_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TRRD_L_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TFAW_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TCCD_S_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TCCD_L_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TWTR_S_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TWTR_L_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)) ||
+                (64'(TWR_CYCLES) > ((64'd1 << TIMER_WIDTH) - 1)))
                 $fatal(1, "Timing parameter exceeds TIMER_WIDTH");
         end
+
     end
 
 endmodule
