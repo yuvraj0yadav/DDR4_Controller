@@ -159,6 +159,23 @@ iverilog -g2012 -Wall -s ddr4_multi_bank_controller_v04_full_tb \
 run_simulation ddr4_multi_bank_controller_v04_full_tb "DDR4 V04 FULL TOP TEST: PASS"
 
 echo
+echo "Running V04 initialization reset recovery test..."
+
+iverilog -g2012 -Wall -s ddr4_multi_bank_controller_v04_init_recovery_tb \
+    -o "$BUILD_DIR/ddr4_multi_bank_controller_v04_init_recovery_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    rtl/v04/ddr4_global_timing_manager.sv \
+    rtl/v04/ddr4_refresh_manager.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_refresh.sv \
+    rtl/v04/ddr4_init_sequencer.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_full.sv \
+    tb/v04/ddr4_multi_bank_controller_v04_init_recovery_tb.sv
+
+run_simulation ddr4_multi_bank_controller_v04_init_recovery_tb "DDR4 V04 INIT RECOVERY TEST: PASS"
+
+echo
 echo
 echo "Running DDR4 global timing parameter validation..."
 

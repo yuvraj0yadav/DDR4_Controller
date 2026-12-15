@@ -103,6 +103,28 @@ module ddr4_multi_bank_controller_v04_full_tb;
         $display("=================================================");
 
         repeat (3) @(negedge clk);
+
+        // Verify externally visible reset state before initialization.
+        if (cmd_valid !== 1'b0)
+            $fatal(1, "Command interface active during reset");
+
+        if (req_ready !== 1'b0)
+            $fatal(1, "Host request interface ready during reset");
+
+        if (init_done !== 1'b0 || init_busy !== 1'b0)
+            $fatal(1, "Initialization status incorrect during reset");
+
+        if (busy !== 1'b0 || error !== 1'b0)
+            $fatal(1, "Busy or error asserted during reset");
+
+        if (bank_open_status !== '0)
+            $fatal(1, "Bank status not cleared during reset");
+
+        if (refresh_busy !== 1'b0 || refresh_due !== 1'b0)
+            $fatal(1, "Refresh status active during reset");
+
+        $display("PASS: Full-top interfaces and status are reset");
+
         rst_n = 1'b1;
         init_start = 1'b1;
         req_valid = 1'b1;
