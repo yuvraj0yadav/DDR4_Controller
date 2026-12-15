@@ -147,13 +147,50 @@ module ddr4_multi_bank_controller_v04_refresh_tb;
             $fatal(1, "Controller accepted a host request during refresh");
         req_valid = 1'b0;
 
+                // Wait until PRE is accepted before applying REF backpressure.
+        timeout = 0;
+        while (pre_count < 1 && timeout < 100) begin
+            @(negedge clk);
+            timeout = timeout + 1;
+        end
+        if (pre_count != 1)
+            $fatal(1, "PRE command was not issued");
+
+        @(negedge clk);
+        cmd_ready = 1'b0;
+
+        // Wait for REF to appear while the command interface is blocked.
+        timeout = 0;
+        while (!(cmd_valid && cmd_type == DDR4_CMD_REF) && timeout < 100) begin
+            @(negedge clk);
+            timeout = timeout + 1;
+        end
+        if (!(cmd_valid && cmd_type == DDR4_CMD_REF))
+            $fatal(1, "REF was not presented under backpressure");
+
+        // REF must remain valid and stable for three cycles.
+        repeat (3) begin
+            @(negedge clk);
+            if (!cmd_valid || cmd_type != DDR4_CMD_REF)
+                $fatal(1, "REF valid dropped during backpressure");
+            if (cmd_bank != 0 || cmd_row != 0 || cmd_column != 0)
+                $fatal(1, "REF command fields changed during backpressure");
+            if (ref_count != 0)
+                $fatal(1, "REF accepted while cmd_ready was low");
+        end
+
+        $display("PASS: REF remains valid during command backpressure");
+
+        // Release backpressure and allow REF acceptance.
+        cmd_ready = 1'b1;
+
         timeout = 0;
         while (ref_count < 1 && timeout < 100) begin
             @(negedge clk);
             timeout = timeout + 1;
         end
         if (ref_count != 1)
-            $fatal(1, "REF command was not issued");
+            $fatal(1, "REF command was not accepted after backpressure");
 
         timeout = 0;
         while (refresh_busy && timeout < 100) begin
