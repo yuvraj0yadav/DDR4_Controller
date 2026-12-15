@@ -36,20 +36,20 @@ module ddr4_multi_bank_controller_v04_refresh_tb;
         .BANK_ADDR_WIDTH(3),
         .BANK_GROUP_COUNT(4),
         .BANK_GROUP_WIDTH(2),
-        .TRCD_CYCLES(2),
+        .TRCD_CYCLES(8),
         .TRP_CYCLES(2),
-        .TRAS_CYCLES(4),
+        .TRAS_CYCLES(12),
         .TRRD_S_CYCLES(1),
         .TRRD_L_CYCLES(1),
         .TFAW_CYCLES(20),
-        .TRC_CYCLES(8),
+        .TRC_CYCLES(20),
         .TRTP_CYCLES(2),
         .TCCD_S_CYCLES(1),
         .TCCD_L_CYCLES(1),
         .TWTR_S_CYCLES(1),
         .TWTR_L_CYCLES(1),
         .TWR_CYCLES(2),
-        .TREFI_CYCLES(40),
+        .TREFI_CYCLES(5),
         .TRFC_CYCLES(6)
     ) dut (
         .clk(clk),
@@ -83,6 +83,9 @@ module ddr4_multi_bank_controller_v04_refresh_tb;
                     ref_count = ref_count + 1;
                     if (bank_open_status != 0)
                         $fatal(1, "REF issued before all banks closed");
+                    if (pre_count != 1 || read_count != 1)
+                        $fatal(1, "REF issued before active request drained: PRE=%0d READ=%0d",
+                               pre_count, read_count);
                 end
                 default: begin
                 end
@@ -117,7 +120,6 @@ module ddr4_multi_bank_controller_v04_refresh_tb;
         rst_n = 1'b1;
 
         submit_read(3'd0);
-        submit_read(3'd1);
 
         timeout = 0;
         while (!refresh_due && timeout < 100) begin
@@ -126,6 +128,13 @@ module ddr4_multi_bank_controller_v04_refresh_tb;
         end
         if (!refresh_due)
             $fatal(1, "Refresh did not become due");
+
+        if (act_count != 1 || read_count != 0)
+            $fatal(1, "Refresh did not overlap ACT-to-READ interval: ACT=%0d READ=%0d",
+                   act_count, read_count);
+
+        if (!bank_open_status[0])
+            $fatal(1, "Expected bank 0 to remain open when refresh became due");
 
         // A new request must be held off while refresh is servicing.
         @(negedge clk);
@@ -154,7 +163,7 @@ module ddr4_multi_bank_controller_v04_refresh_tb;
         if (refresh_busy)
             $fatal(1, "Refresh did not complete after tRFC");
 
-        if (act_count != 2 || read_count != 2 || pre_count != 2)
+        if (act_count != 1 || read_count != 1 || pre_count != 1)
             $fatal(1, "Unexpected command totals ACT=%0d READ=%0d PRE=%0d",
                    act_count, read_count, pre_count);
         if (bank_open_status != 0)
