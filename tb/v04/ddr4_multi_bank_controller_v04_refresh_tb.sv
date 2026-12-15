@@ -49,7 +49,7 @@ module ddr4_multi_bank_controller_v04_refresh_tb;
         .TWTR_S_CYCLES(1),
         .TWTR_L_CYCLES(1),
         .TWR_CYCLES(2),
-        .TREFI_CYCLES(5),
+        .TREFI_CYCLES(10),
         .TRFC_CYCLES(6)
     ) dut (
         .clk(clk),

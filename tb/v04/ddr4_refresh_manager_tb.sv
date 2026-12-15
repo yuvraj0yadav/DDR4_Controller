@@ -106,21 +106,20 @@ module ddr4_refresh_manager_tb;
 
         $display("PASS: Refresh manager returns idle after tRFC");
 
-        // Verify a fresh complete TREFI interval starts after tRFC.
-        repeat (TREFI - 1) begin
-            @(negedge clk);
-            if (precharge_all_req || refresh_due || refresh_busy)
-                $fatal(1, "Next refresh started before a fresh TREFI interval");
-        end
+        // TREFI continues during tRFC; next refresh is due
+        // five cycles after REF acceptance, not five cycles after tRFC.
+        @(negedge clk);
+        if (precharge_all_req || refresh_due || refresh_busy)
+            $fatal(1, "Next refresh became due before the TREFI boundary");
 
         @(negedge clk);
         if (!precharge_all_req || !refresh_due || !refresh_busy)
-            $fatal(1, "Next refresh did not start at the fresh TREFI boundary");
+            $fatal(1, "Next refresh did not become due at the TREFI boundary");
 
         if (ref_valid)
             $fatal(1, "Next REF issued before banks were closed");
 
-        $display("PASS: Fresh TREFI interval after tRFC");
+        $display("PASS: TREFI runs independently of tRFC");
         $display("DDR4 REFRESH MANAGER TEST: PASS");
         $finish;
     end

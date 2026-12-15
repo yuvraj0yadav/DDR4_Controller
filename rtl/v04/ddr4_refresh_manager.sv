@@ -1,5 +1,4 @@
 module ddr4_refresh_manager #(
-    // Example cycle counts for simulation only; replace for a real device.
     parameter integer TREFI_CYCLES = 100,
     parameter integer TRFC_CYCLES  = 20,
     parameter integer TIMER_WIDTH  = 16
@@ -24,30 +23,45 @@ module ddr4_refresh_manager #(
     } state_t;
 
     state_t state;
-    logic [TIMER_WIDTH-1:0] timer;
+
+    logic [TIMER_WIDTH-1:0] trefi_timer;
+    logic [TIMER_WIDTH-1:0] trfc_timer;
 
     always_comb begin
         precharge_all_req = (state == WAIT_BANKS_CLOSED);
         ref_valid         = (state == ISSUE_REFRESH);
         refresh_busy      = (state != WAIT_INTERVAL);
-        refresh_due = (state == WAIT_BANKS_CLOSED) ||
-                      (state == ISSUE_REFRESH);
+        refresh_due       = (state == WAIT_BANKS_CLOSED) ||
+                            (state == ISSUE_REFRESH);
     end
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state <= WAIT_INTERVAL;
-            timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
+            state       <= WAIT_INTERVAL;
+            trefi_timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
+            trfc_timer  <= '0;
         end else if (!enable) begin
-            state <= WAIT_INTERVAL;
-            timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
+            state       <= WAIT_INTERVAL;
+            trefi_timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
+            trfc_timer  <= '0;
         end else begin
+
+            // TREFI counts from REF acceptance, including during tRFC.
+            if ((state == ISSUE_REFRESH) && ref_ready)
+                trefi_timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
+            else if (trefi_timer != 0)
+                trefi_timer <= trefi_timer - 1'b1;
+
+            // tRFC is an independent recovery timer.
+            if ((state == ISSUE_REFRESH) && ref_ready)
+                trfc_timer <= TIMER_WIDTH'(TRFC_CYCLES - 1);
+            else if ((state == WAIT_TRFC) && (trfc_timer != 0))
+                trfc_timer <= trfc_timer - 1'b1;
+
             case (state)
                 WAIT_INTERVAL: begin
-                    if (timer == 0)
+                    if (trefi_timer == 0)
                         state <= WAIT_BANKS_CLOSED;
-                    else
-                        timer <= timer - 1'b1;
                 end
 
                 WAIT_BANKS_CLOSED: begin
@@ -56,24 +70,23 @@ module ddr4_refresh_manager #(
                 end
 
                 ISSUE_REFRESH: begin
-                    if (ref_ready) begin
-                        timer <= TIMER_WIDTH'(TRFC_CYCLES - 1);
+                    if (ref_ready)
                         state <= WAIT_TRFC;
-                    end
                 end
 
                 WAIT_TRFC: begin
-                    if (timer == 0) begin
-                        timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
-                        state <= WAIT_INTERVAL;
-                    end else begin
-                        timer <= timer - 1'b1;
+                    if (trfc_timer == 0) begin
+                        if (trefi_timer <= 1)
+                            state <= WAIT_BANKS_CLOSED;
+                        else
+                            state <= WAIT_INTERVAL;
                     end
                 end
 
                 default: begin
-                    state <= WAIT_INTERVAL;
-                    timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
+                    state       <= WAIT_INTERVAL;
+                    trefi_timer <= TIMER_WIDTH'(TREFI_CYCLES - 1);
+                    trfc_timer  <= '0;
                 end
             endcase
         end
