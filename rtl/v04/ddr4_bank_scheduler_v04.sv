@@ -152,13 +152,17 @@ module ddr4_bank_scheduler_v04 #(
 
                 ACTIVATE: begin
                     if (cmd_accept) begin
-                        timer <= TRCD_VALUE - 1'b1;
-                        state <= WAIT_TRCD;
+                        if (TRCD_VALUE <= 1) begin
+                            state <= COLUMN;
+                        end else begin
+                            timer <= TRCD_VALUE - 1'b1;
+                            state <= WAIT_TRCD;
+                        end
                     end
                 end
 
                 WAIT_TRCD: begin
-                    if (timer == 0)
+                    if (timer <= 1)
                         state <= COLUMN;
                     else
                         timer <= timer - 1'b1;
@@ -176,13 +180,22 @@ module ddr4_bank_scheduler_v04 #(
 
                 PRECHARGE: begin
                     if (cmd_accept) begin
-                        timer <= TRP_VALUE - 1'b1;
-                        state <= WAIT_TRP;
+                        if (TRP_VALUE <= 1) begin
+                            if (maintenance_only) begin
+                                maintenance_only <= 1'b0;
+                                state <= IDLE;
+                            end else begin
+                                state <= ACTIVATE;
+                            end
+                        end else begin
+                            timer <= TRP_VALUE - 1'b1;
+                            state <= WAIT_TRP;
+                        end
                     end
                 end
 
                 WAIT_TRP: begin
-                    if (timer == 0) begin
+                    if (timer <= 1) begin
                         if (maintenance_only) begin
                             maintenance_only <= 1'b0;
                             state <= IDLE;

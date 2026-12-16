@@ -1,0 +1,4 @@
+DDR4 V04 tRP MINIMUM-BOUNDARY TEST
+PASS: PRE-to-ACT spacing = 1 clock cycle(s)
+DDR4 V04 tRP MINIMUM-BOUNDARY TEST: PASS
+tb/v04/ddr4_bank_scheduler_v04_trp_boundary_tb.sv:170: $finish called at 120000 (1ps)

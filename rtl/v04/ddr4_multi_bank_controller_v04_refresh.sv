@@ -72,7 +72,7 @@ module ddr4_multi_bank_controller_v04_refresh #(
     logic [BANK_ADDR_WIDTH-1:0] locked_bank;
     logic lock_valid;
     logic found;
-    integer k;
+
     logic [BANK_ADDR_WIDTH-1:0] candidate;
 
     logic candidate_valid;
@@ -167,7 +167,7 @@ module ddr4_multi_bank_controller_v04_refresh #(
                 selected_bank = locked_bank;
             end
         end else begin
-            for (k = 0; k < BANK_COUNT; k = k + 1) begin
+            for (int k = 0; k < BANK_COUNT; k = k + 1) begin
                 candidate = BANK_ADDR_WIDTH'((int'(rr_pointer) + k) % BANK_COUNT);
                 if (!found && bank_cmd_valid[candidate]) begin
                     found = 1'b1;
@@ -259,7 +259,9 @@ module ddr4_multi_bank_controller_v04_refresh #(
                 rr_pointer <= '0;
             else
                 rr_pointer <= selected_bank + 1'b1;
-        end else if (candidate_valid && !core_cmd_ready) begin
+        end else if (candidate_valid &&
+                     !refresh_ref_valid &&
+                     !core_cmd_ready) begin
             lock_valid <= 1'b1;
             locked_bank <= selected_bank;
         end

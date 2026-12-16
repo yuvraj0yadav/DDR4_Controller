@@ -8,7 +8,7 @@
 module ddr4_multi_bank_controller_v04_full #(
     parameter integer ROW_WIDTH = 16,
     parameter integer COL_WIDTH = 10,
-    parameter integer BANK_COUNT = 8,
+    parameter integer BANK_COUNT = 16,
     parameter integer BANK_ADDR_WIDTH =
         (BANK_COUNT > 1) ? $clog2(BANK_COUNT) : 1,
 

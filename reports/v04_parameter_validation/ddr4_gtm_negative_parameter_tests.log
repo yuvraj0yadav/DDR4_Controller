@@ -1,0 +1,48 @@
+===== DDR4 GTM NEGATIVE PARAMETER REGRESSION =====
+Wed Dec 16 11:57:26 IST 2026
+
+===== bad_timer_width =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:322: TIMER_WIDTH must be between 2 and 30
+
+===== bad_bank_count =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:298: BANK_COUNT must be between 1 and 16
+
+===== bad_group_count_zero =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:301: BANK_GROUP_COUNT must be positive
+
+===== bad_group_count_large =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:303: BANK_GROUP_COUNT cannot exceed BANK_COUNT
+
+===== bad_group_divisibility =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:305: BANK_COUNT must be divisible by BANK_GROUP_COUNT
+
+===== bad_bank_address_width =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:315: BANK_ADDR_WIDTH cannot represent all banks
+
+===== bad_group_address_width =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:319: BANK_GROUP_WIDTH cannot represent all groups
+
+===== bad_trc =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:330: Timing values must be positive
+
+===== bad_tfaw_range =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:342: Timing parameter exceeds TIMER_WIDTH
+
+===== bad_trtp =====
+PASS: Invalid parameter correctly rejected
+FATAL: rtl/v04/ddr4_global_timing_manager.sv:330: Timing values must be positive
+
+===== FINAL SUMMARY =====
+TOTAL:  10
+PASSED: 10
+FAILED: 0
+RESULT: ALL NEGATIVE PARAMETER TESTS PASSED

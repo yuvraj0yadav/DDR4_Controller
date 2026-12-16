@@ -1,0 +1,6 @@
+DDR4 V04 tRCD/tRP MINIMUM-BOUNDARY TEST
+PASS: ACT-to-READ spacing = 1 clock cycle(s)
+PASS: PRE and return to IDLE at minimum tRP
+PASS: tRAS maintenance protection retained
+DDR4 V04 TIMING BOUNDARY TEST: PASS
+tb/v04/ddr4_bank_scheduler_v04_timing_boundary_tb.sv:171: $finish called at 101000 (1ps)
