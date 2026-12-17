@@ -109,6 +109,70 @@ iverilog -g2012 -Wall -s ddr4_bank_scheduler_v04_maintenance_tb \
 run_simulation ddr4_bank_scheduler_v04_maintenance_tb "DDR4 V04 BANK MAINTENANCE TEST: PASS"
 
 echo
+echo "Running V04 minimum timing boundary test..."
+iverilog -g2012 -Wall -s ddr4_bank_scheduler_v04_timing_boundary_tb \
+    -o "$BUILD_DIR/ddr4_bank_scheduler_v04_timing_boundary_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    tb/v04/ddr4_bank_scheduler_v04_timing_boundary_tb.sv
+run_simulation ddr4_bank_scheduler_v04_timing_boundary_tb \
+    "DDR4 V04 TIMING BOUNDARY TEST: PASS"
+
+echo
+echo "Running V04 nominal timing test..."
+iverilog -g2012 -Wall -s ddr4_bank_scheduler_v04_timing_nominal_tb \
+    -o "$BUILD_DIR/ddr4_bank_scheduler_v04_timing_nominal_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    tb/v04/ddr4_bank_scheduler_v04_timing_nominal_tb.sv
+run_simulation ddr4_bank_scheduler_v04_timing_nominal_tb \
+    "DDR4 V04 NOMINAL TIMING TEST: PASS"
+echo
+echo "Running DDR4 V04 PHY initialization timing override test..."
+
+iverilog -g2012 -Wall -s ddr4_v04_phy_subsystem_init_timing_tb \
+    -o "$BUILD_DIR/ddr4_v04_phy_subsystem_init_timing_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    rtl/v04/ddr4_global_timing_manager.sv \
+    rtl/v04/ddr4_refresh_manager.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_refresh.sv \
+    rtl/v04/ddr4_init_sequencer.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_full.sv \
+    rtl/phy/ddr4_phy_cmd_stage.sv \
+    rtl/phy/ddr4_controller_phy_adapter.sv \
+    rtl/phy/ddr4_v04_phy_subsystem.sv \
+    tb/phy/ddr4_v04_phy_subsystem_init_timing_tb.sv
+
+run_simulation ddr4_v04_phy_subsystem_init_timing_tb \
+    "DDR4 V04 PHY INITIALIZATION TIMING TEST: PASS"
+
+echo
+echo "Running V04 minimum tRP boundary test..."
+iverilog -g2012 -Wall -s ddr4_bank_scheduler_v04_trp_boundary_tb \
+    -o "$BUILD_DIR/ddr4_bank_scheduler_v04_trp_boundary_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    tb/v04/ddr4_bank_scheduler_v04_trp_boundary_tb.sv
+run_simulation ddr4_bank_scheduler_v04_trp_boundary_tb \
+    "DDR4 V04 tRP MINIMUM-BOUNDARY TEST: PASS"
+
+echo
+echo "Running V04 scheduler backpressure test..."
+iverilog -g2012 -Wall -s ddr4_bank_scheduler_v04_backpressure_tb \
+    -o "$BUILD_DIR/ddr4_bank_scheduler_v04_backpressure_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    tb/v04/ddr4_bank_scheduler_v04_backpressure_tb.sv
+run_simulation ddr4_bank_scheduler_v04_backpressure_tb \
+    "DDR4 V04 SCHEDULER BACKPRESSURE TEST: PASS"
+
+echo
 echo "Running V04 controller integration test..."
 iverilog -g2012 -Wall -s ddr4_multi_bank_controller_v04_tb \
     -o "$BUILD_DIR/ddr4_multi_bank_controller_v04_tb" \
@@ -210,6 +274,188 @@ run_simulation ddr4_multi_bank_controller_v04_refresh_reset_tb "DDR4 V04 REFRESH
 echo
 echo
 echo "Running DDR4 global timing parameter validation..."
+
+echo
+echo "Running DDR4 controller-to-PHY adapter test..."
+
+iverilog -g2012 -Wall -s ddr4_controller_phy_adapter_tb \
+    -o "$BUILD_DIR/ddr4_controller_phy_adapter_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/phy/ddr4_phy_cmd_stage.sv \
+    rtl/phy/ddr4_controller_phy_adapter.sv \
+    tb/ddr4_controller_phy_adapter_tb.sv
+
+run_simulation ddr4_controller_phy_adapter_tb \
+    "PASS: DDR4 adapter tests completed."
+
+echo
+echo "Running DDR4 V04 PHY subsystem integration test..."
+
+iverilog -g2012 -Wall -s ddr4_v04_phy_subsystem_tb \
+    -o "$BUILD_DIR/ddr4_v04_phy_subsystem_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    rtl/v04/ddr4_global_timing_manager.sv \
+    rtl/v04/ddr4_refresh_manager.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_refresh.sv \
+    rtl/v04/ddr4_init_sequencer.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_full.sv \
+    rtl/phy/ddr4_phy_cmd_stage.sv \
+    rtl/phy/ddr4_controller_phy_adapter.sv \
+    rtl/phy/ddr4_v04_phy_subsystem.sv \
+    tb/phy/ddr4_v04_phy_subsystem_tb.sv
+
+run_simulation ddr4_v04_phy_subsystem_tb \
+    "DDR4 V04 PHY SUBSYSTEM TEST: PASS"
+
+echo
+echo "Running DDR4 V04 PHY subsystem reset recovery test..."
+
+iverilog -g2012 -Wall -s ddr4_v04_phy_subsystem_recovery_tb \
+    -o "$BUILD_DIR/ddr4_v04_phy_subsystem_recovery_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    rtl/v04/ddr4_global_timing_manager.sv \
+    rtl/v04/ddr4_refresh_manager.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_refresh.sv \
+    rtl/v04/ddr4_init_sequencer.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_full.sv \
+    rtl/phy/ddr4_phy_cmd_stage.sv \
+    rtl/phy/ddr4_controller_phy_adapter.sv \
+    rtl/phy/ddr4_v04_phy_subsystem.sv \
+    tb/phy/ddr4_v04_phy_subsystem_recovery_tb.sv
+
+run_simulation ddr4_v04_phy_subsystem_recovery_tb \
+    "DDR4 V04 PHY SUBSYSTEM RECOVERY TEST: PASS"
+
+echo
+echo "Running DDR4 V04 PHY subsystem TRCD parameter override test..."
+
+iverilog -g2012 -Wall -s ddr4_v04_phy_subsystem_trcd_override_tb \
+    -o "$BUILD_DIR/ddr4_v04_phy_subsystem_trcd_override_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    rtl/v04/ddr4_global_timing_manager.sv \
+    rtl/v04/ddr4_refresh_manager.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_refresh.sv \
+    rtl/v04/ddr4_init_sequencer.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_full.sv \
+    rtl/phy/ddr4_phy_cmd_stage.sv \
+    rtl/phy/ddr4_controller_phy_adapter.sv \
+    rtl/phy/ddr4_v04_phy_subsystem.sv \
+    tb/phy/ddr4_v04_phy_subsystem_trcd_override_tb.sv
+
+run_simulation ddr4_v04_phy_subsystem_trcd_override_tb \
+    "DDR4 PHY SUBSYSTEM TRCD OVERRIDE TEST: PASS"
+
+echo
+
+run_init_parameter_validation_test() {
+    PARAM="$1"
+    VALUE="$2"
+    EXPECT="$3"
+    SIM="$BUILD_DIR/init_param_${PARAM}_${VALUE}"
+    LOG="$BUILD_DIR/init_param_${PARAM}_${VALUE}.log"
+
+    echo
+    echo "===== ${PARAM}=${VALUE} EXPECT=${EXPECT} ====="
+
+    iverilog -g2012 -Wall \
+        -s ddr4_v04_phy_subsystem_init_param_reject_tb \
+        -Pddr4_v04_phy_subsystem_init_param_reject_tb.${PARAM}=${VALUE} \
+        -o "$SIM" \
+        rtl/ddr4_pkg.sv \
+        rtl/ddr4_bank_state.sv \
+        rtl/v04/ddr4_bank_scheduler_v04.sv \
+        rtl/v04/ddr4_global_timing_manager.sv \
+        rtl/v04/ddr4_refresh_manager.sv \
+        rtl/v04/ddr4_multi_bank_controller_v04_refresh.sv \
+        rtl/v04/ddr4_init_sequencer.sv \
+        rtl/v04/ddr4_multi_bank_controller_v04_full.sv \
+        rtl/phy/ddr4_phy_cmd_stage.sv \
+        rtl/phy/ddr4_controller_phy_adapter.sv \
+        rtl/phy/ddr4_v04_phy_subsystem.sv \
+        tb/phy/ddr4_v04_phy_subsystem_init_param_reject_tb.sv
+
+    if vvp "$SIM" > "$LOG" 2>&1; then
+        RUN_STATUS=0
+    else
+        RUN_STATUS=$?
+    fi
+
+    if [ "$EXPECT" = "ACCEPT" ]; then
+        if [ "$RUN_STATUS" -eq 0 ] && grep -q "CONFIGURATION ACCEPTED" "$LOG"; then
+            echo "RESULT: PASS — Valid configuration accepted"
+        else
+            echo "RESULT: FAIL — Valid configuration was not accepted"
+            cat "$LOG"
+            exit 1
+        fi
+    else
+        if [ "$RUN_STATUS" -ne 0 ] &&
+           grep -Eq "Initialization delays must be positive|Initialization delay does not fit TIMER_WIDTH" "$LOG"; then
+            echo "RESULT: PASS — Invalid configuration correctly rejected"
+        else
+            echo "RESULT: FAIL — Expected parameter rejection not confirmed"
+            cat "$LOG"
+            exit 1
+        fi
+    fi
+}
+
+echo
+echo "Running DDR4 V04 PHY initialization parameter validation tests..."
+
+run_init_parameter_validation_test TEST_TPOWERUP 0 REJECT
+run_init_parameter_validation_test TEST_TMOD 0 REJECT
+run_init_parameter_validation_test TEST_TZQINIT 0 REJECT
+
+run_init_parameter_validation_test TEST_TPOWERUP -1 REJECT
+run_init_parameter_validation_test TEST_TMOD -1 REJECT
+run_init_parameter_validation_test TEST_TZQINIT -1 REJECT
+
+run_init_parameter_validation_test TEST_TPOWERUP 65536 ACCEPT
+run_init_parameter_validation_test TEST_TMOD 65536 ACCEPT
+run_init_parameter_validation_test TEST_TZQINIT 65536 ACCEPT
+
+run_init_parameter_validation_test TEST_TPOWERUP 65537 REJECT
+run_init_parameter_validation_test TEST_TMOD 65537 REJECT
+run_init_parameter_validation_test TEST_TZQINIT 65537 REJECT
+
+echo
+echo "DDR4 V04 PHY INITIALIZATION PARAMETER VALIDATION: 12/12 PASSED"
+
+echo "Running DDR4 V04 PHY subsystem invalid geometry test..."
+
+iverilog -g2012 -Wall -s ddr4_v04_phy_subsystem_invalid_geometry_tb \
+    -o "$BUILD_DIR/ddr4_v04_phy_subsystem_invalid_geometry_tb" \
+    rtl/ddr4_pkg.sv \
+    rtl/ddr4_bank_state.sv \
+    rtl/v04/ddr4_bank_scheduler_v04.sv \
+    rtl/v04/ddr4_global_timing_manager.sv \
+    rtl/v04/ddr4_refresh_manager.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_refresh.sv \
+    rtl/v04/ddr4_init_sequencer.sv \
+    rtl/v04/ddr4_multi_bank_controller_v04_full.sv \
+    rtl/phy/ddr4_phy_cmd_stage.sv \
+    rtl/phy/ddr4_controller_phy_adapter.sv \
+    rtl/phy/ddr4_v04_phy_subsystem.sv \
+    tb/phy/ddr4_v04_phy_subsystem_invalid_geometry_tb.sv
+
+INVALID_GEOMETRY_LOG="$BUILD_DIR/ddr4_v04_invalid_geometry.log"
+
+vvp "$BUILD_DIR/ddr4_v04_phy_subsystem_invalid_geometry_tb" > "$INVALID_GEOMETRY_LOG" 2>&1 || true
+
+if grep -q "PHY subsystem currently requires BANK_COUNT=16" "$INVALID_GEOMETRY_LOG"; then
+    echo "PASS: Unsupported BANK_COUNT=8 correctly rejected"
+else
+    echo "FAIL: Invalid geometry test did not produce the expected rejection"
+    cat "$INVALID_GEOMETRY_LOG"
+    exit 1
+fi
 
 bash scripts/run_gtm_parameter_validation.sh
 
